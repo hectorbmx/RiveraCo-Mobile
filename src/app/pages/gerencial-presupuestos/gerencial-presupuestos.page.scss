@@ -1,0 +1,165 @@
+:host {
+  --presupuestos-azul: #0b2a63;
+  --presupuestos-fondo: #f5f7fb;
+  --presupuestos-secundario: #52617a;
+}
+
+ion-toolbar {
+  --background: var(--presupuestos-azul);
+  --color: #fff;
+}
+
+ion-back-button {
+  --color: #fff;
+}
+
+ion-content {
+  --background: var(--presupuestos-fondo);
+  --color: var(--presupuestos-azul);
+}
+
+.presupuestos {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.filtros,
+.resultados,
+.estado {
+  background: #fff;
+  border: 1px solid #dfe6f0;
+  border-radius: 16px;
+}
+
+.filtros {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+ion-searchbar {
+  --background: var(--presupuestos-fondo);
+  --border-radius: 10px;
+  --color: var(--presupuestos-azul);
+  --placeholder-color: var(--presupuestos-secundario);
+  --placeholder-opacity: 1;
+  padding: 0;
+}
+
+ion-select {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border-radius: 10px;
+  background: var(--presupuestos-fondo);
+}
+
+.resultados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.resultados > li + li {
+  border-top: 1px solid #dfe6f0;
+}
+
+.presupuesto {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+
+  &:focus-visible {
+    outline: 2px solid var(--presupuestos-azul);
+    outline-offset: -3px;
+  }
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px;
+}
+
+.presupuesto-datos,
+.presupuesto-importe {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.presupuesto-datos h2,
+.presupuesto-datos p {
+  margin: 0;
+}
+
+.presupuesto-datos h2,
+.total {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.folio,
+.tipo,
+.total-etiqueta {
+  color: var(--presupuestos-secundario);
+  font-size: 0.8125rem;
+}
+
+.presupuesto-importe {
+  justify-items: end;
+  text-align: right;
+}
+
+.estatus {
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: #edf2fa;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.aprobado {
+    background: #e3f4e9;
+    color: #17613e;
+  }
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.8125rem;
+}
+
+.estado {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--presupuestos-secundario);
+}
+
+.estado p {
+  margin: 0;
+}
+
+.estado ion-button {
+  margin-top: 12px;
+}
+
+@media (max-width: 360px) {
+  .presupuesto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presupuesto-importe {
+    justify-items: start;
+    text-align: left;
+  }
+}

@@ -5,19 +5,21 @@ import { IonRefresher, IonRefresherContent } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonIcon, IonPopover, IonTitle } from '@ionic/angular/standalone';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonModal, IonPopover, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { analytics, buildOutline, chevronForward, constructOutline, cubeOutline, notificationsOutline, people, personCircle } from 'ionicons/icons';
+import { analytics, buildOutline, chevronForward, constructOutline, cubeOutline, notificationsOutline, people, personCircle, receiptOutline } from 'ionicons/icons';
 import { ProfileMenuComponent } from 'src/app/components/profile-menu/profile-menu.component';
-import { GerencialDashboardData } from 'src/app/models/gerencial/dashboard.dto';
+import { EmpleadosPorObra, GerencialDashboardData } from 'src/app/models/gerencial/dashboard.dto';
 import { GerencialDashboardService } from 'src/app/services/gerencial-dashboard.service';
 @Component({
   selector: 'app-gerencial-home',
   templateUrl: './gerencial-home.page.html',
   styleUrls: ['./gerencial-home.page.scss'],
   standalone: true,
-  imports: [IonRefresher, IonRefresherContent, IonIcon, IonContent, IonHeader, IonTitle, IonPopover,IonButton, CommonModule, FormsModule,ProfileMenuComponent]
+  imports: [IonRefresher, IonRefresherContent, IonIcon, IonContent, IonHeader, IonTitle, IonPopover, IonButton, IonButtons, IonModal, IonSpinner, IonToolbar, CommonModule, FormsModule, RouterLink, ProfileMenuComponent]
 })
 
 
@@ -25,6 +27,33 @@ import { GerencialDashboardService } from 'src/app/services/gerencial-dashboard.
 export class GerencialHomePage implements OnInit {
   private refrescoApp = refreshInject(RefrescoConsultaService);
   private destroyRefrescoApp = refreshInject(RefreshDestroyRef);
+  private consultaEmpleados?: Subscription;
+  resumenEmpleadosAbierto = false;
+  empleadosPorObra: EmpleadosPorObra[] | null = null;
+  errorEmpleados = false;
+
+  abrirResumenEmpleados(): void {
+    this.resumenEmpleadosAbierto = true;
+    this.cargarResumenEmpleados();
+  }
+
+  cargarResumenEmpleados(): void {
+    this.consultaEmpleados?.unsubscribe();
+    this.empleadosPorObra = null;
+    this.errorEmpleados = false;
+    this.consultaEmpleados = this.dashApi.getEmpleadosEnObra()
+      .pipe(takeUntilDestroyed(this.destroyRefrescoApp))
+      .subscribe({
+        next: respuesta => this.empleadosPorObra = respuesta.data,
+        error: () => this.errorEmpleados = true,
+      });
+  }
+
+  cerrarResumenEmpleados(): void {
+    this.resumenEmpleadosAbierto = false;
+    this.consultaEmpleados?.unsubscribe();
+  }
+
   refrescarApp(event: RefresherCustomEvent) {
     if (this.loading) { void event.target.complete(); return; }
     this.refrescoApp.ejecutar(event, completar => { this.loadDashboard({ target: { complete: completar } }); }, this.destroyRefrescoApp);
@@ -89,7 +118,7 @@ loading =false;
    ) {
     addIcons({
       chevronForward,
-      notificationsOutline,people,cubeOutline,analytics,personCircle,constructOutline,buildOutline
+      notificationsOutline,people,cubeOutline,analytics,personCircle,constructOutline,buildOutline,receiptOutline
     });
   }
 

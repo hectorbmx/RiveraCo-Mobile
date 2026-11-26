@@ -6,6 +6,17 @@ export interface GerencialDashboardData {
   inventario_stock_pct: number;
 }
 
+export interface EmpleadosPorObra {
+  id: number;
+  nombre: string;
+  empleados: { id: number; nombre: string }[];
+}
+
+export interface EmpleadosEnObraResponse {
+  ok: boolean;
+  data: EmpleadosPorObra[];
+}
+
 export interface GerencialDashboardResponse {
   ok: boolean;
   data: GerencialDashboardData;

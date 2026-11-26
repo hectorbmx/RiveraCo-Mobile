@@ -1,0 +1,94 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs-gerencial/home" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Presupuestos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="presupuestos">
+    <div class="filtros">
+      <ion-searchbar
+        aria-label="Buscar presupuestos por cliente o folio"
+        placeholder="Buscar por cliente o folio"
+        [debounce]="300"
+        (ionInput)="cambiarBusqueda($event.detail.value)">
+      </ion-searchbar>
+
+      <ion-select
+        label="Tipo"
+        value=""
+        interface="popover"
+        (ionChange)="cambiarTipo($event.detail.value)">
+        <ion-select-option value="">Todos</ion-select-option>
+        <ion-select-option value="PILAS">Pilas</ion-select-option>
+        <ion-select-option value="POZOS">Pozos</ion-select-option>
+        <ion-select-option value="MUROS">Muros</ion-select-option>
+        <ion-select-option value="ANCLAS">Anclas</ion-select-option>
+      </ion-select>
+    </div>
+
+    @let actual = estado();
+
+    @switch (actual.tipo) {
+      @case ('cargando') {
+        <div class="estado" role="status">
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <p>Cargando presupuestos…</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="estado">
+          <p role="alert">No se pudieron cargar los presupuestos.</p>
+          <ion-button fill="outline" (click)="reintentar()">Reintentar</ion-button>
+        </div>
+      }
+      @case ('listo') {
+        @if (actual.respuesta.data.length) {
+          <ul class="resultados" aria-label="Presupuestos">
+            @for (presupuesto of actual.respuesta.data; track presupuesto.id) {
+              <li>
+                <a class="presupuesto"
+                  [routerLink]="['/tabs-gerencial/presupuestos', presupuesto.id]"
+                  [queryParams]="{ version: presupuesto.version?.id }">
+                  <div class="presupuesto-datos">
+                    <p class="folio">{{ presupuesto.folio }}</p>
+                    <h2>{{ presupuesto.cliente }}</h2>
+                    <p class="tipo">{{ presupuesto.tipo ? (presupuesto.tipo | titlecase) : 'Sin tipo' }}</p>
+                  </div>
+
+                  <div class="presupuesto-importe">
+                    <span class="estatus" [class.aprobado]="presupuesto.estatus === 'aprobado'">
+                      {{ presupuesto.estatus | titlecase }}
+                    </span>
+                    <span class="total-etiqueta">Total</span>
+                    <strong class="total">
+                      {{ presupuesto.total === null ? 'Sin importe' : (presupuesto.total | currency:'MXN':'symbol-narrow') }}
+                    </strong>
+                  </div>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="estado" role="status">
+            <p>No se encontraron presupuestos.</p>
+          </div>
+        }
+
+        @let meta = actual.respuesta.meta;
+        @if (meta.last_page > 1) {
+          <nav class="paginacion" aria-label="Páginas de presupuestos">
+            <ion-button fill="outline" [disabled]="meta.current_page <= 1"
+              (click)="cambiarPagina(meta.current_page - 1)">Anterior</ion-button>
+            <span>Página {{ meta.current_page }} de {{ meta.last_page }}</span>
+            <ion-button fill="outline" [disabled]="meta.current_page >= meta.last_page"
+              (click)="cambiarPagina(meta.current_page + 1)">Siguiente</ion-button>
+          </nav>
+        }
+      }
+    }
+  </main>
+</ion-content>

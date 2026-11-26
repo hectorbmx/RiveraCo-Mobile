@@ -21,7 +21,7 @@
                 <ion-select-option *ngFor="let obra of obras" [value]="obra.id">{{ obra.clave_obra }} · {{ obra.nombre }}</ion-select-option>
               </ion-select>
               <div class="paginacion-obras" *ngIf="metaObras && metaObras.last_page > 1"><ion-button size="small" type="button" fill="clear" [disabled]="bloqueado || cargandoObras || metaObras.current_page <= 1" (click)="buscarObras(metaObras.current_page - 1)">Anterior</ion-button><span>{{ metaObras.current_page }} / {{ metaObras.last_page }}</span><ion-button size="small" type="button" fill="clear" [disabled]="bloqueado || cargandoObras || metaObras.current_page >= metaObras.last_page" (click)="buscarObras(metaObras.current_page + 1)">Siguiente</ion-button></div>
-              <p class="ayuda" *ngIf="metaObras && !obras.length">No se encontraron obras vigentes con pilas activas.</p>
+              <p class="ayuda" *ngIf="metaObras && !obras.length">No se encontraron obras vigentes.</p>
               <ion-button *ngIf="errorObras" size="small" type="button" fill="outline" (click)="buscarObras()" [disabled]="bloqueado || cargandoObras">Reintentar búsqueda</ion-button>
             </ng-container>
             <ng-template #destinoPendiente><p class="ayuda">Destino de la captura pendiente: {{ nombreObra }}</p></ng-template>

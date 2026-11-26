@@ -35,7 +35,7 @@
     </button>
 
     <!-- Empleados Card -->
-    <div class="stat-card">
+    <button class="stat-card stat-button" type="button" aria-haspopup="dialog" (click)="abrirResumenEmpleados()">
       <div class="card-icon">
         <ion-icon name="people"></ion-icon>
       </div>
@@ -46,7 +46,7 @@
           <div class="status-indicator green"></div>
         </div>
       </div>
-    </div>
+    </button>
 
     <!-- Maquinaria Card -->
     <button class="stat-card stat-button" type="button" (click)="verDetalleEstadistica('maquinaria')">
@@ -82,6 +82,14 @@
     <h3 class="section-title">ACCIONES RÁPIDAS</h3>
     
     <div class="actions-list">
+      <button class="action-card" type="button" routerLink="/tabs-gerencial/presupuestos">
+        <div class="action-left">
+          <ion-icon name="receipt-outline" class="action-icon" aria-hidden="true"></ion-icon>
+          <span class="action-text">Presupuestos</span>
+        </div>
+        <ion-icon name="chevron-forward" class="action-arrow" aria-hidden="true"></ion-icon>
+      </button>
+
       <button class="action-card" (click)="verReporte()">
         <div class="action-left">
           <ion-icon name="analytics" class="action-icon"></ion-icon>
@@ -106,6 +114,51 @@
   <!-- Bottom Spacer for Tabs -->
   <div class="bottom-spacer"></div>
 </ion-content>
+<ion-modal class="resumen-empleados" aria-labelledby="titulo-resumen-empleados"
+  [isOpen]="resumenEmpleadosAbierto" [initialBreakpoint]="0.75" [breakpoints]="[0, 0.75, 1]"
+  (didDismiss)="cerrarResumenEmpleados()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title id="titulo-resumen-empleados">Empleados en obra</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="cerrarResumenEmpleados()">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="resumen-empleados-lista">
+        @if (errorEmpleados) {
+          <p role="alert">No se pudo cargar el resumen.</p>
+          <ion-button fill="outline" (click)="cargarResumenEmpleados()">Reintentar</ion-button>
+        } @else if (empleadosPorObra; as obras) {
+          @for (obra of obras; track obra.id) {
+            <section class="resumen-empleados-obra">
+              <div class="resumen-empleados-encabezado">
+                <h2>{{ obra.nombre }}</h2>
+                <span>{{ obra.empleados.length }} {{ obra.empleados.length === 1 ? 'empleado' : 'empleados' }}</span>
+              </div>
+              <ul>
+                @for (empleado of obra.empleados; track empleado.id) {
+                  <li>{{ empleado.nombre || 'Empleado sin nombre' }}</li>
+                }
+              </ul>
+            </section>
+          } @empty {
+            <p role="status">No hay empleados asignados a obras.</p>
+          }
+        } @else {
+          <p class="resumen-empleados-carga" role="status">
+            <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+            Cargando empleados…
+          </p>
+        }
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
 <ion-popover 
   [isOpen]="isProfileOpen"
   [event]="profileEvent"

@@ -114,6 +114,11 @@ ion-content.dashboard-content {
   -webkit-appearance: none;
 }
 
+.stat-button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
 .stat-button:active {
   transform: scale(0.98);
 }
@@ -299,4 +304,58 @@ ion-content.dashboard-content {
   font-size: 32px;
   color: #fff;
   cursor: pointer;
+}
+
+ion-modal.resumen-empleados {
+  --width: min(100%, 540px);
+  --border-radius: 20px 20px 0 0;
+}
+
+.resumen-empleados ion-toolbar,
+.resumen-empleados ion-content {
+  --background: #fff;
+  --color: #0b2a63;
+}
+
+.resumen-empleados-lista {
+  padding: 14px 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.resumen-empleados-obra + .resumen-empleados-obra {
+  border-top: 1px solid #dfe6f0;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.resumen-empleados-encabezado,
+.resumen-empleados-carga {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.resumen-empleados-encabezado {
+  justify-content: space-between;
+}
+
+.resumen-empleados-encabezado h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.resumen-empleados-encabezado span {
+  color: #52617a;
+  font-size: .8125rem;
+}
+
+.resumen-empleados-obra ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  color: #273754;
+}
+
+.resumen-empleados-obra li + li {
+  margin-top: 4px;
 }

@@ -1,0 +1,143 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs-gerencial/presupuestos" text="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Ficha comercial</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="ficha">
+    @let actual = estado();
+    @switch (actual.tipo) {
+      @case ('cargando') {
+        <div class="panel estado" role="status">
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <p>Cargando presupuesto…</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="panel estado">
+          @if (actual.noEncontrado) {
+            <p role="alert">No se encontró el presupuesto o la versión solicitada.</p>
+          } @else {
+            <p role="alert">No se pudo cargar el presupuesto.</p>
+            <ion-button fill="outline" (click)="reintentar()">Reintentar</ion-button>
+          }
+        </div>
+      }
+      @case ('listo') {
+        @let presupuesto = actual.presupuesto;
+        <section class="panel" aria-labelledby="folio-presupuesto">
+          <div class="encabezado">
+            <h1 id="folio-presupuesto">{{ presupuesto.folio }}</h1>
+            <span class="estatus" [class.aprobado]="presupuesto.estatus === 'aprobado'">
+              {{ presupuesto.estatus | titlecase }}
+            </span>
+          </div>
+
+          <dl class="datos">
+            <div><dt>Cliente</dt><dd>{{ presupuesto.cliente }}</dd></div>
+            <div><dt>Obra</dt><dd>{{ presupuesto.obra || 'Sin obra registrada' }}</dd></div>
+            <div><dt>Tipo</dt><dd>{{ presupuesto.tipo ? (presupuesto.tipo | titlecase) : 'Sin tipo' }}</dd></div>
+            <div>
+              <dt>Consulta</dt>
+              <dd>
+                @if (presupuesto.version; as version) {
+                  {{ version.aprobada ? 'Versión aprobada' : 'Versión guardada' }} {{ version.folio }}
+                } @else if (presupuesto.fuente === 'excel') {
+                  Importado de Excel
+                } @else {
+                  Borrador
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @let apertura = aperturaPdf();
+          @let abriendo = apertura?.presupuesto === presupuesto && !apertura?.error;
+          <div class="acciones">
+            <ion-button fill="outline" size="small" aria-controls="historial-presupuesto"
+              [attr.aria-expanded]="mostrarHistorial()" (click)="mostrarHistorial.set(!mostrarHistorial())">
+              {{ mostrarHistorial() ? 'Ocultar historial' : 'Ver historial' }}
+            </ion-button>
+            @if (presupuesto.pdf_disponible) {
+              <ion-button size="small" [disabled]="abriendo" (click)="abrirPdf(presupuesto)">
+                {{ abriendo ? 'Abriendo PDF…' : 'Abrir PDF' }}
+              </ion-button>
+            } @else {
+              <span class="estado-pdf">PDF no disponible</span>
+            }
+          </div>
+          @if (apertura?.presupuesto === presupuesto && apertura?.error) {
+            <p class="estado-pdf" role="alert">{{ apertura?.error }}</p>
+          }
+        </section>
+
+        <section id="historial-presupuesto" [hidden]="!mostrarHistorial()" class="panel" aria-labelledby="titulo-historial">
+          @if (mostrarHistorial()) {
+            <h2 id="titulo-historial">Historial de versiones</h2>
+            <app-presupuesto-historial [presupuestoId]="presupuesto.id" [versionActiva]="presupuesto.version?.id ?? null"
+              (seleccion)="mostrarHistorial.set(false)">
+            </app-presupuesto-historial>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="importes-presupuesto">
+          <h2 id="importes-presupuesto">Importes</h2>
+          <dl class="importes">
+            @if (presupuesto.subtotal !== null) {
+              <div><dt>Subtotal</dt><dd>{{ presupuesto.subtotal | currency:'MXN':'symbol-narrow' }}</dd></div>
+            }
+            @if (presupuesto.iva !== null) {
+              <div>
+                <dt>IVA @if (presupuesto.tasa_iva !== null) { ({{ presupuesto.tasa_iva | number:'1.0-2' }} %) }</dt>
+                <dd>{{ presupuesto.iva | currency:'MXN':'symbol-narrow' }}</dd>
+              </div>
+            }
+            <div class="total">
+              <dt>Total</dt>
+              <dd>{{ presupuesto.total === null ? 'Sin importe' : (presupuesto.total | currency:'MXN':'symbol-narrow') }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel" aria-labelledby="conceptos-presupuesto">
+          <h2 id="conceptos-presupuesto">Conceptos de venta</h2>
+          @if (presupuesto.conceptos.length) {
+            <ul class="conceptos">
+              @for (concepto of presupuesto.conceptos; track $index) {
+                <li>
+                  @if (concepto.numero_encabezado && presupuesto.descripcion_perforacion) {
+                    <p class="partida">{{ concepto.numero_encabezado }}. {{ presupuesto.descripcion_perforacion }}</p>
+                  }
+                  <h3>@if (concepto.numero) { <span>{{ concepto.numero }}. </span> }{{ concepto.concepto }}</h3>
+                  <dl class="concepto-importes">
+                    <div>
+                      <dt>Cantidad</dt>
+                      <dd>
+                        {{ concepto.cantidad === null ? '—' : (concepto.cantidad | number:'1.0-4') }}
+                        {{ concepto.unidad }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Precio unitario</dt>
+                      <dd>{{ concepto.precio_unitario === null ? '—' : (concepto.precio_unitario | currency:'MXN':'symbol-narrow') }}</dd>
+                    </div>
+                    <div>
+                      <dt>Importe</dt>
+                      <dd>{{ concepto.importe === null ? '—' : (concepto.importe | currency:'MXN':'symbol-narrow') }}</dd>
+                    </div>
+                  </dl>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="vacio">Este presupuesto aún no tiene conceptos de venta.</p>
+          }
+        </section>
+      }
+    }
+  </main>
+</ion-content>

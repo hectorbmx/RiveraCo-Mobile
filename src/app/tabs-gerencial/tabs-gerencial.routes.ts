@@ -14,6 +14,19 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../pages/gerencial-home/gerencial-home.page').then(m => m.GerencialHomePage),
       },
+      {
+        path: 'presupuestos',
+        canActivate: [authGuard, gerencialGuard],
+        loadComponent: () =>
+          import('../pages/gerencial-presupuestos/gerencial-presupuestos.page').then(m => m.GerencialPresupuestosPage),
+      },
+      {
+        path: 'presupuestos/:id',
+        canActivate: [authGuard, gerencialGuard],
+        loadComponent: () =>
+          import('../pages/gerencial-presupuestos/presupuesto-detalle/presupuesto-detalle.page')
+            .then(m => m.PresupuestoDetallePage),
+      },
        {
         path: 'obras',
         loadComponent: () =>

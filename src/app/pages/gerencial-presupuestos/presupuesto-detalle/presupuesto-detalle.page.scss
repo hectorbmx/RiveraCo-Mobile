@@ -1,0 +1,130 @@
+:host {
+  --ficha-azul: #0b2a63;
+  --ficha-fondo: #f5f7fb;
+  --ficha-secundario: #52617a;
+  --ficha-borde: #dfe6f0;
+}
+
+ion-toolbar {
+  --background: var(--ficha-azul);
+  --color: #fff;
+}
+
+ion-back-button {
+  --color: #fff;
+}
+
+ion-content {
+  --background: var(--ficha-fondo);
+  --color: var(--ficha-azul);
+}
+
+.ficha {
+  display: grid;
+  gap: 16px;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--ficha-borde);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.encabezado,
+.importes > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+h1, h2, h3, p, dl, dd {
+  margin: 0;
+}
+
+h1 { font-size: 1.375rem; font-weight: 750; }
+h2 { font-size: 1.0625rem; font-weight: 700; }
+h3 { font-size: 0.9375rem; font-weight: 700; }
+
+.estatus {
+  border-radius: 999px;
+  background: #edf2fa;
+  padding: 4px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.aprobado {
+    background: #e3f4e9;
+    color: #17613e;
+  }
+}
+
+.datos,
+.concepto-importes {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.concepto-importes { grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); }
+
+dt, .estado, .partida, .vacio {
+  color: var(--ficha-secundario);
+}
+
+dl { font-size: 0.875rem; }
+dd { margin-top: 3px; font-weight: 600; }
+
+.importes {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.total {
+  border-top: 1px solid var(--ficha-borde);
+  padding-top: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.total dt { color: inherit; }
+.importes dd, .concepto-importes dd { font-variant-numeric: tabular-nums; }
+
+.conceptos {
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+
+  li {
+    border-top: 1px solid var(--ficha-borde);
+    padding: 12px 0;
+
+    &:last-child { padding-bottom: 0; }
+  }
+}
+
+.partida { font-size: 0.875rem; margin-bottom: 8px; }
+.vacio, .estado ion-button { margin-top: 12px; }
+.estado { text-align: center; }
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.estado-pdf {
+  color: var(--ficha-secundario);
+  font-size: .875rem;
+}

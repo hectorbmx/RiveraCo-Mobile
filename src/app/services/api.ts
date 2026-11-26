@@ -122,6 +122,14 @@ export class ApiService {
     }).pipe(catchError(this.handleError));
   }
 
+  getBlob(endpoint: string, params?: Record<string, string | number | boolean>): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${endpoint}`, {
+      headers: this.getHeaders().delete('Content-Type'),
+      params,
+      responseType: 'blob',
+    }).pipe(catchError(this.handleError));
+  }
+
   post<T>(endpoint: string, data: any): Observable<T> {
     return this.http.post<T>(`${this.apiUrl}/${endpoint}`, this.withSelectedObraPayload(endpoint, data), {
       headers: this.getHeaders()
