@@ -21,11 +21,15 @@
   </ion-refresher>
   
   <app-company-loading-overlay [active]="loadingContext" message="Actualizando obra..."></app-company-loading-overlay>
+  <ion-card *ngIf="!contextoObra && !loadingContext" class="empty-card">
+    <ion-card-content>Sin obra activa asignada.</ion-card-content>
+  </ion-card>
+  <ng-container *ngIf="contextoObra as obra">
 <!-- Card de información de la obra -->
   <ion-card class="obra-card">
     <ion-card-header>
       <ion-card-subtitle>OBRA ACTIVA</ion-card-subtitle>
-      <ion-card-title>{{ contextoObra?.nombre || 'Sin nombre' }}</ion-card-title>
+      <ion-card-title>{{ obra.nombre || 'Sin nombre' }}</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <ion-grid class="info-grid">
@@ -33,19 +37,19 @@
           <ion-col size="6">
             <div class="info-item">
               <p class="label">Cliente</p>
-              <p class="value">{{ contextoObra?.cliente_nombre || 'N/A' }}</p>
+              <p class="value">{{ obra.cliente_nombre || 'N/A' }}</p>
             </div>
           </ion-col>
           <ion-col size="3">
             <div class="info-item">
               <p class="label">Clave</p>
-              <p class="value">{{ contextoObra?.clave_obra || 'N/A' }}</p>
+              <p class="value">{{ obra.clave_obra || 'N/A' }}</p>
             </div>
           </ion-col>
           <ion-col size="3">
             <div class="info-item">
               <p class="label">PILAS</p>
-            <p class="value">{{ contextoObra?.pilas_total_programado }}</p>
+            <p class="value">{{ obra.pilas_total_programado }}</p>
 
             </div>
           </ion-col>
@@ -54,7 +58,7 @@
           <ion-col size="12">
             <div class="info-item">
               <p class="label">Ubicación</p>
-              <p class="value">{{ contextoObra?.ubicacion || 'N/A' }}</p>
+              <p class="value">{{ obra.ubicacion || 'N/A' }}</p>
             </div>
           </ion-col>
         </ion-row>
@@ -202,4 +206,5 @@
       <p>No hay empleados asignados a esta obra</p>
     </ion-card-content>
   </ion-card>
+  </ng-container>
 </ion-content>

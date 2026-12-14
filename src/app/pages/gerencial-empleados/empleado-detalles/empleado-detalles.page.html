@@ -129,6 +129,37 @@
           </ion-label>
         </ion-item>
 
+        <ng-container *ngIf="empleado.documentos as documentos">
+          <div class="section-divider">DOCUMENTOS</div>
+          <ion-item class="detail-item" *ngIf="!documentos.length">
+            <ion-label>No hay documentos registrados.</ion-label>
+          </ion-item>
+          <ion-item class="detail-item" *ngFor="let documento of documentos">
+            <ion-icon name="document-text-outline" slot="start" aria-hidden="true"></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ documento.nombre }}</h3>
+              <p *ngIf="documento.fecha_documento">Fecha {{ formatDateText(documento.fecha_documento) }}</p>
+              <p *ngIf="documento.fecha_vencimiento">Vence {{ formatDateText(documento.fecha_vencimiento) }}</p>
+              <p *ngIf="!documento.archivo">Archivo no disponible</p>
+            </ion-label>
+            <ng-container *ngIf="documento.archivo">
+              <ion-button fill="clear" slot="end" [disabled]="documentoEnProceso"
+                          [attr.aria-label]="'Ver ' + documento.nombre" title="Ver documento"
+                          (click)="consultarDocumento(documento, false)">
+                <ion-icon name="eye-outline" slot="icon-only" aria-hidden="true"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" slot="end" [disabled]="documentoEnProceso"
+                          [attr.aria-label]="'Descargar ' + documento.nombre" title="Descargar documento"
+                          (click)="consultarDocumento(documento, true)">
+                <ion-icon name="download-outline" slot="icon-only" aria-hidden="true"></ion-icon>
+              </ion-button>
+            </ng-container>
+          </ion-item>
+          <ion-item class="detail-item" *ngIf="errorDocumento" role="alert">
+            <ion-label color="danger" class="ion-text-wrap">{{ errorDocumento }}</ion-label>
+          </ion-item>
+        </ng-container>
+
         <div class="section-divider">INFORMACIÓN GENERAL</div>
 
         <ion-item class="detail-item">

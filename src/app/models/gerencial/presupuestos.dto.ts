@@ -47,7 +47,15 @@ export interface PresupuestoConcepto {
   importe: number | null;
 }
 
+export interface PresupuestoPartidaComercial {
+  clave: string;
+  nombre: string;
+  subtotal: number;
+  conceptos: PresupuestoConcepto[];
+}
+
 export interface PresupuestoDetalle extends PresupuestoCabecera {
+  partidas?: PresupuestoPartidaComercial[] | null;
   conceptos: PresupuestoConcepto[];
   descripcion_perforacion: string | null;
   subtotal: number | null;

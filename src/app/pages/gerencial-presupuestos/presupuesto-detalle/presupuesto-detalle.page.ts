@@ -1,4 +1,4 @@
-import { CurrencyPipe, DecimalPipe, TitleCasePipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
@@ -25,7 +25,7 @@ function idValido(texto: string | null): number | null {
   selector: 'app-presupuesto-detalle',
   standalone: true,
   imports: [
-    CurrencyPipe, DecimalPipe, TitleCasePipe, IonBackButton, IonButton, IonButtons,
+    CurrencyPipe, DecimalPipe, NgTemplateOutlet, TitleCasePipe, IonBackButton, IonButton, IonButtons,
     IonContent, IonHeader, IonSpinner, IonTitle, IonToolbar, PresupuestoHistorialComponent,
   ],
   templateUrl: './presupuesto-detalle.page.html',

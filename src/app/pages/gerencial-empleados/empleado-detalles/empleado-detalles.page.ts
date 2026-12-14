@@ -20,6 +20,9 @@ import {
   chevronForwardOutline,
   closeCircleOutline,
   constructOutline,
+  documentTextOutline,
+  downloadOutline,
+  eyeOutline,
   mailOutline,
   personCircle,
   personOutline,
@@ -28,6 +31,7 @@ import {
 } from 'ionicons/icons';
 import { ProfileMenuComponent } from 'src/app/components/profile-menu/profile-menu.component';
 import { GerencialPersonalService } from 'src/app/services/gerencial-personal.service';
+import { EmpleadoDocumentoDto, EmpleadoDocumentosService } from 'src/app/services/empleado-documentos.service';
 
 @Component({
   selector: 'app-empleado-detalles',
@@ -53,10 +57,13 @@ export class EmpleadoDetallesPage implements OnInit {
   asistenciaSemana: any = null;
   weekStart = '';
   loading = true;
+  documentoEnProceso = false;
+  errorDocumento = '';
 
   constructor(
     private route: ActivatedRoute,
-    private personalSvc: GerencialPersonalService
+    private personalSvc: GerencialPersonalService,
+    private documentosSvc: EmpleadoDocumentosService
   ) {
     addIcons({
       alertCircleOutline,
@@ -69,6 +76,9 @@ export class EmpleadoDetallesPage implements OnInit {
       chevronForwardOutline,
       closeCircleOutline,
       constructOutline,
+      documentTextOutline,
+      downloadOutline,
+      eyeOutline,
       mailOutline,
       personCircle,
       personOutline,
@@ -93,13 +103,29 @@ export class EmpleadoDetallesPage implements OnInit {
         this.empleado = res.data;
         this.asistenciaSemana = this.empleado?.asistencia_semana ?? null;
         this.loading = false;
-        console.log('Datos del empleado:', this.empleado);
       },
       error: (err) => {
         console.error('Error al cargar el detalle:', err);
         this.loading = false;
       }
     });
+  }
+
+  async consultarDocumento(documento: EmpleadoDocumentoDto, descargar: boolean): Promise<void> {
+    if (!this.id || this.documentoEnProceso) return;
+
+    this.documentoEnProceso = true;
+    this.errorDocumento = '';
+    try {
+      await this.documentosSvc.consultar(this.id, documento, descargar);
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      this.errorDocumento = status === 404 ? 'El archivo ya no está disponible.'
+        : status === 403 ? 'No tienes permiso para consultar este documento.'
+          : descargar ? 'No se pudo descargar el documento.' : 'No se pudo abrir el documento.';
+    } finally {
+      this.documentoEnProceso = false;
+    }
   }
 
   semanaAnterior() {

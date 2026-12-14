@@ -105,7 +105,45 @@
 
         <section class="panel" aria-labelledby="conceptos-presupuesto">
           <h2 id="conceptos-presupuesto">Conceptos de venta</h2>
-          @if (presupuesto.conceptos.length) {
+          <ng-template #datosConcepto let-concepto>
+            <dl class="concepto-importes">
+              <div>
+                <dt>Cantidad</dt>
+                <dd>
+                  {{ concepto.cantidad === null ? '—' : (concepto.cantidad | number:'1.0-4') }}
+                  {{ concepto.unidad }}
+                </dd>
+              </div>
+              <div>
+                <dt>Precio unitario</dt>
+                <dd>{{ concepto.precio_unitario === null ? '—' : (concepto.precio_unitario | currency:'MXN':'symbol-narrow') }}</dd>
+              </div>
+              <div>
+                <dt>Importe</dt>
+                <dd>{{ concepto.importe === null ? '—' : (concepto.importe | currency:'MXN':'symbol-narrow') }}</dd>
+              </div>
+            </dl>
+          </ng-template>
+          @if (presupuesto.partidas; as partidas) {
+            @for (grupo of partidas; track grupo.clave) {
+              <section class="grupo-partida">
+                <h3>{{ grupo.clave }}. {{ grupo.nombre }}</h3>
+                <ul class="conceptos">
+                  @for (concepto of grupo.conceptos; track $index) {
+                    <li>
+                      <h4>{{ concepto.numero }}. {{ concepto.concepto }}</h4>
+                      <ng-container [ngTemplateOutlet]="datosConcepto" [ngTemplateOutletContext]="{ $implicit: concepto }"></ng-container>
+                    </li>
+                  } @empty {
+                    <li class="vacio">Sin subpartidas.</li>
+                  }
+                </ul>
+                <p class="subtotal-partida">Subtotal {{ grupo.subtotal | currency:'MXN':'symbol-narrow' }}</p>
+              </section>
+            } @empty {
+              <p class="vacio">Este presupuesto aún no tiene partidas.</p>
+            }
+          } @else if (presupuesto.conceptos.length) {
             <ul class="conceptos">
               @for (concepto of presupuesto.conceptos; track $index) {
                 <li>
@@ -113,23 +151,7 @@
                     <p class="partida">{{ concepto.numero_encabezado }}. {{ presupuesto.descripcion_perforacion }}</p>
                   }
                   <h3>@if (concepto.numero) { <span>{{ concepto.numero }}. </span> }{{ concepto.concepto }}</h3>
-                  <dl class="concepto-importes">
-                    <div>
-                      <dt>Cantidad</dt>
-                      <dd>
-                        {{ concepto.cantidad === null ? '—' : (concepto.cantidad | number:'1.0-4') }}
-                        {{ concepto.unidad }}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Precio unitario</dt>
-                      <dd>{{ concepto.precio_unitario === null ? '—' : (concepto.precio_unitario | currency:'MXN':'symbol-narrow') }}</dd>
-                    </div>
-                    <div>
-                      <dt>Importe</dt>
-                      <dd>{{ concepto.importe === null ? '—' : (concepto.importe | currency:'MXN':'symbol-narrow') }}</dd>
-                    </div>
-                  </dl>
+                  <ng-container [ngTemplateOutlet]="datosConcepto" [ngTemplateOutletContext]="{ $implicit: concepto }"></ng-container>
                 </li>
               }
             </ul>

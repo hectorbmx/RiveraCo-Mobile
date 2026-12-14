@@ -117,9 +117,8 @@ export class Tab1Page implements OnInit, OnDestroy {
     console.log('Pilas:', this.contexto?.pilas);
 
     this.sub = this.auth.contexto$.subscribe((contexto) => {
-      if (!contexto) return;
-
       this.contexto = contexto;
+      if (!contexto) return;
 
       console.log('Contexto actualizado:', contexto);
       console.log('Obra actualizada:', contexto.obra);
@@ -511,11 +510,19 @@ export class Tab1Page implements OnInit, OnDestroy {
   }
 
   private recargarContexto(event?: any) {
+    if (this.loadingContext) {
+      event?.target?.complete();
+      return;
+    }
+
     this.loadingContext = true;
-    this.auth.getMe().subscribe({
-      next: () => {
+    this.auth.refreshResidentContext().subscribe({
+      next: (sesion) => {
         this.loadingContext = false;
         event?.target?.complete();
+        if (!sesion.contexto && this.auth.obrasResidenteValue.length > 0) {
+          void this.router.navigate(['/selector-panel']);
+        }
       },
       error: async (err) => {
         this.loadingContext = false;

@@ -30,7 +30,7 @@
       </button>
     </div>
 
-    <section class="obra-section" *ngIf="selectedPanel === 'residente' && obras.length > 1">
+    <section class="obra-section" *ngIf="selectedPanel === 'residente' && obras.length > 0">
       <h2>Selecciona obra</h2>
 
       <ion-searchbar
@@ -58,6 +58,9 @@
         No se encontraron obras.
       </p>
     </section>
+    <p *ngIf="selectedPanel === 'residente' && !loading && obras.length === 0" class="empty-obras">
+      Sin obra activa asignada.
+    </p>
   </section>
 </ion-content>
 

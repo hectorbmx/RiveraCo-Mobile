@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { ApiService } from './api';
 
 export interface LoginCredentials {
@@ -353,7 +353,7 @@ export class AuthService {
         this.authzSubject.next(response.authz);
 
         this.hydrateMobileOptions(response, storage);
-        this.ensureDefaultSelection(response, storage);
+        this.ensureDefaultSelection(response);
 
         this.isAuthenticatedSubject.next(true);
       })
@@ -371,8 +371,38 @@ export class AuthService {
 
   getMe(): Observable<MeResponse> {
     const obraId = this.selectedObraIdValue;
-    const params = obraId ? { obra_id: obraId } : undefined;
+    return this.consultarMe(obraId ? { obra_id: obraId } : undefined);
+  }
 
+  refreshOptions(): Observable<MeResponse> {
+    return this.consultarMe({ with_context: 0 }, true);
+  }
+
+  refreshResidentContext(): Observable<MeResponse> {
+    return this.refreshOptions().pipe(
+      switchMap(opciones => {
+        const obras = opciones.obras_residente ?? [];
+        const obraId = this.selectedObraIdValue ?? (obras.length === 1 ? obras[0].id : null);
+        if (!obraId) return of(opciones);
+
+        if (!this.selectedObraIdValue) this.setSelectedObraId(obraId);
+        return this.getMe().pipe(
+          catchError(error => {
+            if (error.status !== 403) return throwError(() => error);
+
+            // La obra puede cerrarse entre la consulta de opciones y la del contexto.
+            return this.refreshOptions().pipe(
+              switchMap(actualizadas => (actualizadas.obras_residente ?? []).some(obra => Number(obra.id) === Number(obraId))
+                ? throwError(() => error)
+                : of(actualizadas)),
+            );
+          }),
+        );
+      }),
+    );
+  }
+
+  private consultarMe(params?: { obra_id?: number; with_context?: 0 }, soloOpciones = false): Observable<MeResponse> {
     return this.apiService.get<MeResponse>('me', params).pipe(
       tap(res => {
 
@@ -384,14 +414,19 @@ export class AuthService {
         storage.setItem(this.storageKeyApp, JSON.stringify(res.app));
         this.appInfoSubject.next(res.app);
 
-        storage.setItem(this.storageKeyContexto, JSON.stringify(res.contexto));
-        this.contextoSubject.next(res.contexto);
+        const contextoActual = this.contextoSubject.value;
+        const contextoSigueVigente = contextoActual && (res.obras_residente ?? [])
+          .some(obra => Number(obra.id) === Number(contextoActual.obra.id));
+        if (!soloOpciones || !contextoSigueVigente) {
+          storage.setItem(this.storageKeyContexto, JSON.stringify(res.contexto));
+          this.contextoSubject.next(res.contexto);
+        }
 
         storage.setItem(this.storageKeyAuthz, JSON.stringify(res.authz));
         this.authzSubject.next(res.authz);
 
         this.hydrateMobileOptions(res, storage);
-        this.ensureDefaultSelection(res, storage);
+        this.ensureDefaultSelection(res, !soloOpciones);
 
         // localStorage.setItem('current_user', JSON.stringify(res.user));
         // this.currentUserSubject.next(res.user);
@@ -479,7 +514,7 @@ export class AuthService {
     this.defaultsSubject.next(defaults);
   }
 
-  private ensureDefaultSelection(response: LoginResponse | MeResponse, storage: Storage): void {
+  private ensureDefaultSelection(response: LoginResponse | MeResponse, seleccionarObra = true): void {
     const paneles = response.paneles_disponibles ?? [];
     const obras = response.obras_residente ?? [];
     const defaults = response.defaults ?? null;
@@ -502,6 +537,8 @@ export class AuthService {
     if (currentObraId && !currentObraStillValid) {
       this.setSelectedObraId(null);
     }
+
+    if (!seleccionarObra) return;
 
     if (!this.selectedObraIdSubject.value && defaults?.obra_id) {
       this.setSelectedObraId(defaults.obra_id);

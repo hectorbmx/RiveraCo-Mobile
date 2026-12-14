@@ -44,16 +44,14 @@ export class SelectorPanelPage implements OnInit {
   async ngOnInit() {
     this.syncFromAuth();
 
-    if (this.paneles.length === 0) {
-      await this.refreshOptions();
-    }
+    await this.refreshOptions();
   }
 
   async refreshOptions() {
     this.loading = true;
 
     try {
-      await firstValueFrom(this.auth.getMe());
+      await firstValueFrom(this.auth.refreshOptions());
       this.syncFromAuth();
     } catch (error: any) {
       await this.showToast(error?.message || 'No se pudieron cargar tus opciones', 'danger');

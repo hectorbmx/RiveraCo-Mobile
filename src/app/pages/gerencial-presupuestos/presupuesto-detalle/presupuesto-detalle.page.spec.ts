@@ -76,6 +76,26 @@ describe('PresupuestoDetallePage', () => {
     ]);
   });
 
+  it('muestra las subpartidas y el subtotal bajo el encabezado de cada partida', () => {
+    const dato = respuesta();
+    servicio.getDetalle.and.returnValue(of({
+      ...dato,
+      data: {
+        ...dato.data,
+        partidas: [
+          { clave: 'A', nombre: 'Preliminares', subtotal: 100, conceptos: dato.data.conceptos },
+          { clave: 'B', nombre: 'Anclas', subtotal: 0, conceptos: [] },
+        ],
+      },
+    }));
+
+    const grupos = abrir().querySelectorAll('.grupo-partida');
+    expect(grupos[0].querySelector('h3')?.textContent).toBe('A. Preliminares');
+    expect(grupos[0].querySelector('h4')?.textContent).toContain('Pila de 80 cm');
+    expect(grupos[0].querySelector('.subtotal-partida')?.textContent).toContain('$100.00');
+    expect(grupos[1].querySelector('h3')?.textContent).toBe('B. Anclas');
+  });
+
   it('identifica un importado y omite el desglose fiscal ausente', () => {
     const dato = respuesta();
     servicio.getDetalle.and.returnValue(of({
